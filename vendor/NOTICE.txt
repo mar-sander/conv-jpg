@@ -1,0 +1,23 @@
+Third-party software
+
+heic-to, compiled browser distribution
+https://github.com/hoppergee/heic-to
+https://github.com/hoppergee/heic-to/blob/master/dist/csp/heic-to.js
+Unmodified upstream Git blob: ad8c3e1d262c6c2a416f46a08b9c2381b047d8d5
+heic-to-LICENSE.txt, GPL-3.txt, LGPL-3.txt, libheif-COPYING.txt
+Upstream libheif source: https://github.com/strukturag/libheif
+Upstream libde265 source: https://github.com/strukturag/libde265
+The browser distribution was copied without modifications and may be replaced at vendor/heic-to.mjs.
+
+UTIF.js
+https://github.com/photopea/UTIF.js
+Unmodified upstream Git blob: 9b09661315048a2c4ea38834c19105aef6105682
+UTIF-LICENSE.txt
+
+PDF.js 5.6.205 (Mozilla)
+https://github.com/mozilla/pdf.js/tree/v5.6.205
+pdf/LICENSE and codec notices under pdf/wasm/
+
+JSZip 3.10.1
+https://github.com/Stuk/jszip/tree/v3.10.1
+JSZip-LICENSE.md

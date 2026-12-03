@@ -1,1 +1,119 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+  <meta name="description" content="写真や画像を、端末の中でJPGに変換。最大10枚までまとめて保存できます。">
+  <title>画像をJPGに</title>
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="stylesheet" href="style.css">
+  <script src="metadata.js" defer></script>
+  <script src="converter.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 16V4m-4 4 4-4 4 4M4 15v5h16v-5"/></symbol>
+    <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 4v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+    <symbol id="icon-picture" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><circle cx="8.5" cy="8.5" r="1.2"/><path d="m3.5 17 4-4 3.3 3.3 4.8-5.1 4.9 5.2"/></symbol>
+    <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6"/></symbol>
+    <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="icon-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+  </svg>
+  <header class="site-header">
+    <div class="page-width header-content">
+      <a class="brand" href="./" aria-label="画像をJPGに ホーム">
+        <span class="brand-icon"><svg class="icon" aria-hidden="true"><use href="#icon-picture"/></svg></span>
+        画像をJPGに
+      </a>
+      <span class="privacy"><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>端末内で変換</span>
+    </div>
+  </header>
 
+  <main class="page-width">
+    <section class="hero" aria-labelledby="title">
+      <h1 id="title">画像を<span>JPG</span>に変換</h1>
+      <p>スマホで撮った写真を、PowerPointなどで使いやすいJPGに。</p>
+    </section>
+
+    <div class="workspace">
+      <section class="panel convert-panel" aria-labelledby="select-title">
+        <div class="panel-header">
+          <h2 id="select-title">画像を追加</h2>
+          <span id="count" class="count"><strong id="file-count">0</strong> / 10 枚</span>
+        </div>
+        <div id="drop-zone" class="drop-zone">
+          <span class="upload-art" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-upload"/></svg></span>
+          <button id="select-files" type="button" class="button primary" aria-describedby="picker-help">画像を選ぶ</button>
+          <input id="file-input" type="file" multiple hidden accept="image/*,.heic,.heif,.tif,.tiff,.avif,.webp,.svg,.raw,.cr2,.cr3,.nef,.nrw,.arw,.dng,.raf,.rw2,.orf,.pef,.srw,.psd,.ai,.eps">
+          <p id="picker-help"><span class="drop-help">ここにドラッグ＆ドロップもできます</span><span class="tap-help">写真やファイルから選べます</span></p>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <section id="results" class="results" aria-labelledby="results-title" hidden>
+          <div class="results-header">
+            <h3 id="results-title">選んだ画像</h3>
+            <button id="clear-files" type="button" class="button text-button">すべて削除</button>
+          </div>
+          <div class="actions">
+            <button id="convert-files" type="button" class="button primary" disabled>
+              <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg><span id="convert-label">JPGに変換</span>
+            </button>
+            <a id="save-zip" class="button secondary" download="jpg-images.zip" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>まとめて保存（ZIP）
+            </a>
+          </div>
+          <ul id="file-list" class="file-list"></ul>
+        </section>
+      </section>
+
+      <aside class="panel details" aria-labelledby="formats-title">
+        <h2 id="formats-title">変換できる画像</h2>
+        <p class="format-label">スマホ写真・一般的な画像</p>
+        <ul class="format-tags" aria-label="一般的な画像形式">
+          <li class="accent-tag">HEIC / HEIF</li><li>PNG</li><li>WebP</li><li>AVIF</li><li>JPG / JPEG</li><li>GIF</li><li>SVG</li>
+        </ul>
+        <p class="format-label special-label">制作・編集用の画像</p>
+        <ul class="format-tags" aria-label="編集用の画像形式">
+          <li>TIFF / TIF</li><li>PSD</li><li>AI</li><li>RAW</li><li>EPS</li>
+        </ul>
+        <details class="format-details">
+          <summary>形式ごとの変換条件</summary>
+          <ul>
+            <li>透過部分は白になります。アニメーションや複数ページの画像は先頭の画像を使います。</li>
+            <li>PSDは保存済みの合成画像、AIはPDF互換データを使用します。一部のTIFFの圧縮形式やPSDの色設定は読み込めません。</li>
+            <li>RAWは内蔵JPEGを取り出します。内蔵画像の解像度は元の写真と異なることがあります。</li>
+            <li>EPSは内蔵プレビュー（TIFF / EPSI）がある場合に変換できます。</li>
+          </ul>
+        </details>
+        <div class="quality-note">
+          <svg class="icon" aria-hidden="true"><use href="#icon-help"/></svg>
+          <p>写真はリサイズせず高画質で変換します。JPGの圧縮で見た目がわずかに変わることがあります。</p>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <template id="row-template">
+    <li class="file-row">
+      <div class="thumbnail" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#icon-picture"/></svg></div>
+      <div class="file-info">
+        <p class="file-name"></p>
+        <p class="file-data"></p>
+        <p class="file-note" hidden></p>
+        <p class="file-error" hidden></p>
+      </div>
+      <div class="file-actions">
+        <a class="save-one button secondary" hidden><svg class="icon" aria-hidden="true"><use href="#icon-download"/></svg>JPGを保存</a>
+        <button class="remove-one button icon-button" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-close"/></svg></button>
+      </div>
+    </li>
+  </template>
+
+  <footer class="page-width site-footer">
+    <p><svg class="icon" aria-hidden="true"><use href="#icon-lock"/></svg>画像は端末の中だけで処理されます。元のファイルはそのまま残ります。</p>
+  </footer>
+</body>
+</html>
